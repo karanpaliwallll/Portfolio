@@ -28,7 +28,7 @@ Posts and projects marked `status: draft` / `draft: true` are hidden everywhere.
 
 On localhost each widget shows sample data when its keys are missing. The live site never shows sample data: without keys, Listening reads "Not playing" and the GitHub calendar stays hidden.
 
-- **Listening** (`/api/listening/playing`): Spotify. Set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`.
+- **Listening** (`/api/listening/playing`): Spotify. Set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`. Get the refresh token once with `node scripts/spotify-refresh-token.mjs` (instructions at the top of the file).
 - **GitHub activity** (`/api/github/activity`): set `GITHUB_TOKEN`; the username is `githubUsername` in `site.ts`.
 - **Weather** (`/api/weather`): Open-Meteo, no key needed.
 
