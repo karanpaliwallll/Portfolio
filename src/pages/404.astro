@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Not found">
+  <div class="page nf">
+    <img class="pixel reveal" src={site.gifs.top} alt="" width="96" height="96" />
+    <h1 class="serif reveal" style="--i:1">404</h1>
+    <p class="muted reveal" style="--i:2">This page wandered off. Try the <a href="/">home page</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(96px, 16vw, 200px);
+    line-height: 1;
+    margin: 12px 0;
+  }
+  a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

@@ -1,0 +1,138 @@
+---
+const themes = ['cream', 'sky', 'rose', 'mint', 'dark'];
+---
+
+<div class="theme" data-theme-root>
+  <button class="theme-btn" aria-label="Change theme" aria-haspopup="menu" aria-expanded="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22Z"></path>
+      <circle cx="7.5" cy="10.5" r="1"></circle><circle cx="12" cy="7.5" r="1"></circle><circle cx="16.5" cy="10.5" r="1"></circle>
+    </svg>
+  </button>
+  <ul class="menu" role="menu" hidden>
+    {
+      themes.map((t) => (
+        <li role="none">
+          <button role="menuitemradio" data-set-theme={t} style={`--sw: var(--sw-${t})`}>
+            <span class="sw" data-sw={t} />
+            {t}
+            <span class="check">✓</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  function initTheme() {
+    const root = document.querySelector<HTMLElement>('[data-theme-root]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const btn = root.querySelector<HTMLButtonElement>('.theme-btn')!;
+    const menu = root.querySelector<HTMLElement>('.menu')!;
+    const sync = () => {
+      const cur = document.documentElement.dataset.theme;
+      menu.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((b) =>
+        b.setAttribute('aria-checked', String(b.dataset.setTheme === cur)),
+      );
+    };
+    const close = () => {
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+      btn.setAttribute('aria-expanded', String(!menu.hidden));
+      sync();
+    });
+    menu.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-set-theme]');
+      if (!b) return;
+      const t = b.dataset.setTheme!;
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem('theme', t);
+      sync();
+      close();
+    });
+  }
+  function closeAll() {
+    document.querySelectorAll<HTMLElement>('[data-theme-root] .menu').forEach((m) => (m.hidden = true));
+    document.querySelector('[data-theme-root] .theme-btn')?.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && closeAll());
+  document.addEventListener('astro:page-load', initTheme);
+</script>
+
+<style>
+  .theme {
+    position: relative;
+    justify-self: end;
+  }
+  .theme-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--ink-soft);
+    transition: color 0.2s, transform 0.4s var(--ease);
+  }
+  .theme-btn:hover {
+    color: var(--fg);
+    transform: rotate(-20deg);
+  }
+  .menu {
+    position: absolute;
+    right: 0;
+    top: 40px;
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    min-width: 180px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+    animation: pop 0.2s var(--ease);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .menu button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .menu button:hover,
+  .menu button[aria-checked='true'] {
+    background: color-mix(in oklab, var(--fg) 7%, transparent);
+    color: var(--fg);
+  }
+  .sw {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .sw[data-sw='cream'] { background: #c9a46a; }
+  .sw[data-sw='sky'] { background: #5b8fd6; }
+  .sw[data-sw='rose'] { background: #d4677a; }
+  .sw[data-sw='mint'] { background: #4fa98a; }
+  .sw[data-sw='dark'] { background: #3a3a3a; outline: 1px solid #666; }
+  .check {
+    margin-left: auto;
+    opacity: 0;
+  }
+  [aria-checked='true'] .check {
+    opacity: 1;
+  }
+</style>

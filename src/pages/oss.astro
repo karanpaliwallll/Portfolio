@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ComingSoon from '../components/ComingSoon.astro';
+import { contributions, ossComingSoon as soon } from '../data/oss';
+import { site, pageNo } from '../data/site';
+const github = site.socials.find((s) => s.short === 'github');
+---
+
+<Base title="Open Source">
+  <div class="page">
+    <PageHead sticky no={pageNo('/oss')} title="Open Source" intro="Patches, reviews and maintenance work in public." />
+    {
+      contributions.length === 0 && (
+        <ComingSoon copy={soon} link={github && { label: 'Follow along on GitHub', href: github.href }} />
+      )
+    }
+    {contributions.length > 0 && (
+    <ul class="prs">
+      {
+        contributions.map((c, i) => (
+          <li class="reveal" style={`--i:${Math.min(i + 2, 12)}`}>
+            <a href={c.href} target="_blank" rel="noopener">
+              <span class="repo">{c.repo}</span>
+              <span class="title">{c.title}</span>
+              <span class="meta">
+                {c.status} <span class="sep">·</span> {c.year}
+              </span>
+              <span class="arrow">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    )}
+  </div>
+</Base>
+
+<style>
+  .prs {
+    list-style: none;
+    padding: 48px 0 0;
+    margin: 0;
+  }
+  .prs a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 24px 0;
+    margin-bottom: 33px;
+  }
+  .repo {
+    grid-column: 1;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .title {
+    grid-column: 1;
+    margin-top: 8px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.65;
+    transition: transform 0.4s var(--spring);
+  }
+  .meta {
+    grid-column: 1;
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .sep {
+    color: var(--line);
+    margin: 0 4px;
+  }
+  .arrow {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: transform 0.4s var(--spring), color 0.3s;
+  }
+  .prs a:hover .arrow {
+    transform: translateX(6px);
+    color: var(--fg);
+  }
+  .prs a:hover .title {
+    transform: translateX(4px);
+  }
+
+</style>

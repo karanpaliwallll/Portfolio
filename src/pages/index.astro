@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTurnStage, { type StageSection } from '../components/home/PageTurnStage.astro';
+import GithubActivity from '../components/home/GithubActivity.astro';
+import SayHi from '../components/home/SayHi.astro';
+import Listening from '../components/home/Listening.astro';
+import CourageHover from '../components/home/CourageHover.astro';
+import { site } from '../data/site';
+import { writingComingSoon as writingSoon } from '../data/writing';
+import { projectsComingSoon as projectsSoon } from '../data/projects';
+import { getPosts, getProjects, readingTime, postHref } from '../lib/content';
+
+const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
+
+const sections: StageSection[] = [
+  {
+    key: 'write',
+    title: 'WRITE',
+    href: '/writing',
+    viewAll: 'View all writing',
+    items: posts.length
+      ? posts.map((p) => ({ title: p.data.title, meta: `${readingTime(p.body)} min read`, href: postHref(p) }))
+      : [{ title: writingSoon.title, meta: writingSoon.status, href: '/writing' }],
+  },
+  {
+    key: 'build',
+    title: 'BUILD',
+    href: '/projects',
+    viewAll: 'View all projects',
+    items: projects.length
+      ? projects.map((p) => ({
+          title: p.data.title,
+          meta: p.data.summary,
+          href: `/projects/${p.id}`,
+          preview: { title: p.data.title, image: p.data.image },
+        }))
+      : [{ title: projectsSoon.title, meta: projectsSoon.status, href: '/projects' }],
+  },
+];
+---
+
+<Base>
+  <div class="home">
+    <aside class="intro">
+      <div class="tagline-row reveal">
+        <h1 class="tagline">
+          {
+            site.tagline.map((w, i) => (
+              <span class:list={{ hl: i >= site.tagline.length - site.taglineHighlight }}>{w}</span>
+            ))
+          }
+        </h1>
+        <div class="hover-art">
+          <CourageHover src={site.gifs.hover} />
+        </div>
+      </div>
+      <div class="bio">
+        {site.bio.map((p, i) => <p class="reveal" style={`--i:${i + 1}`}>{p}</p>)}
+      </div>
+      <div class="listen reveal" style="--i:4">
+        <Listening />
+        <img class="gif-bottom" src={site.gifs.bottom} alt="" width="99" height="140" />
+      </div>
+    </aside>
+
+    <div class="main">
+      <PageTurnStage sections={sections} />
+      <div class="bottom">
+        <section class="panel"><GithubActivity /></section>
+        <section class="panel"><SayHi /></section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .home {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+  }
+  .intro {
+    padding: 52px 24px 24px;
+  }
+  .tagline-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .tagline {
+    flex: 1;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.45;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+  }
+  .hover-art {
+    flex-shrink: 0;
+    /* the art has empty space at its edges; let it bleed into the gutter */
+    margin: -24px -30px 0 -8px;
+  }
+  .tagline .hl {
+    color: var(--primary);
+  }
+  .bio {
+    margin-top: 8px;
+    display: grid;
+    gap: 10px;
+  }
+  .bio p {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.7;
+  }
+  .listen {
+    padding-top: 20px;
+  }
+  .gif-bottom {
+    width: 220px;
+    height: 140px;
+    object-fit: contain;
+    margin-top: 16px;
+  }
+  .bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 413px);
+  }
+  .panel {
+    padding: 32px;
+  }
+  @media (max-width: 1023px) {
+    .home {
+      grid-template-columns: 1fr;
+    }
+    .intro {
+      padding: 32px 20px 8px;
+      max-width: 560px;
+    }
+    .hover-art {
+      /* stay inside the screen on narrow widths (no sideways scroll) */
+      margin-right: -8px;
+    }
+    .gif-bottom {
+      display: block;
+      margin: 24px auto 0;
+    }
+    .bottom {
+      grid-template-columns: 1fr;
+    }
+    .panel {
+      padding: 32px 20px;
+    }
+  }
+</style>

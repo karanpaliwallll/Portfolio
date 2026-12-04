@@ -1,0 +1,480 @@
+/* Same three static weights the reference loads. Any other weight in the CSS
+   (600, 650, 800, 200...) snaps to the nearest of these, exactly as there. */
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+/* ── Themes ─────────────────────────────────────────────── */
+:root,
+[data-theme='cream'] {
+  color-scheme: light;
+  --bg: oklch(98.5% 0.004 95);
+  --fg: oklch(22% 0.02 265);
+  --primary: oklch(27% 0.19 264);
+  --ink-soft: oklch(45% 0.02 265);
+  --ink-faint: oklch(72% 0.01 265);
+  --line: oklch(90% 0.01 265);
+  --panel: oklch(99.5% 0.003 95);
+  --code-bg: oklch(95% 0.006 95);
+  --swatch: #c9a46a;
+}
+[data-theme='sky'] {
+  color-scheme: light;
+  --bg: oklch(96.5% 0.014 232);
+  --fg: oklch(25% 0.03 250);
+  --primary: oklch(52% 0.16 255);
+  --ink-soft: oklch(46% 0.03 250);
+  --ink-faint: oklch(72% 0.02 235);
+  --line: oklch(90% 0.018 235);
+  --panel: oklch(98.8% 0.008 232);
+  --code-bg: oklch(93% 0.02 235);
+  --swatch: #5b8fd6;
+}
+[data-theme='rose'] {
+  color-scheme: light;
+  --bg: oklch(97% 0.018 20);
+  --fg: oklch(32% 0.05 18);
+  --primary: oklch(55% 0.19 15);
+  --ink-soft: oklch(48% 0.04 18);
+  --ink-faint: oklch(73% 0.03 20);
+  --line: oklch(90% 0.022 20);
+  --panel: oklch(99% 0.01 20);
+  --code-bg: oklch(94% 0.025 20);
+  --swatch: #d4677a;
+}
+[data-theme='mint'] {
+  color-scheme: light;
+  --bg: oklch(97% 0.017 165);
+  --fg: oklch(30% 0.045 168);
+  --primary: oklch(50% 0.13 168);
+  --ink-soft: oklch(47% 0.04 168);
+  --ink-faint: oklch(73% 0.03 165);
+  --line: oklch(90% 0.022 165);
+  --panel: oklch(99% 0.01 165);
+  --code-bg: oklch(94% 0.025 165);
+  --swatch: #4fa98a;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: oklch(9% 0 0);
+  --fg: oklch(94% 0 0);
+  --primary: oklch(95% 0 0);
+  --ink-soft: oklch(63% 0 0);
+  --ink-faint: oklch(42% 0 0);
+  --line: oklch(24% 0 0);
+  --panel: oklch(12% 0 0);
+  --code-bg: oklch(14% 0 0);
+  --swatch: #3a3a3a;
+}
+
+/* ── Base ───────────────────────────────────────────────── */
+:root {
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --header-h: 68px;
+  --gutter: 32px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+body {
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.3s, color 0.3s;
+}
+main {
+  flex: 1;
+}
+/* Phones + tablets: the header is a fixed 48px top bar and the nav floats at the
+   bottom, so reserve room for both. One gutter everywhere keeps edges aligned. */
+@media (max-width: 1023px) {
+  :root {
+    --header-h: 48px;
+    --gutter: 20px;
+  }
+  body {
+    padding-top: var(--header-h);
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 640px) {
+  body {
+    padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ── Utilities ──────────────────────────────────────────── */
+.label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.label.strong {
+  color: var(--primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.serif {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.pixel {
+  image-rendering: pixelated;
+}
+.muted {
+  color: var(--ink-soft);
+}
+.faint {
+  color: var(--ink-faint);
+}
+.arrow-link {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+.arrow-link:hover {
+  opacity: 0.6;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Inner page shell */
+.page {
+  width: min(836px, calc(100% - 2 * var(--gutter)));
+  margin: 0 auto;
+  padding: 0 0 120px;
+}
+/* Page header — see PageHead.astro for the variants */
+.page-head {
+  background: var(--bg);
+  padding: 4px 0 64px;
+}
+.page-head.sticky {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 10;
+}
+.page-head .no {
+  display: block;
+  font-size: 11px;
+  line-height: 1.65;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.page-head .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  margin-top: 20px;
+}
+.page-head h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3.6rem, 11vw, 8rem);
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+}
+.page-head p {
+  margin: 0;
+  max-width: 17rem;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.75;
+}
+.page-head.v-projects {
+  padding: 4px 0 40px;
+}
+.page-head.v-projects .row {
+  gap: 48px;
+}
+.page-head.v-projects h1 {
+  font-size: clamp(4rem, 10vw, 8rem);
+  line-height: 0.82;
+  letter-spacing: -0.025em;
+}
+.page-head.v-projects p {
+  max-width: 18rem;
+  margin-bottom: 4px;
+}
+.page-head.v-work {
+  padding: 28px 0 56px;
+}
+.page-head.v-work .row {
+  margin-top: 12px;
+}
+.page-head.v-work h1 {
+  font-size: clamp(3rem, 14vw, 8rem);
+}
+@media (max-width: 640px) {
+  .page-head .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .page-head.sticky {
+    position: static;
+  }
+}
+
+.tag {
+  display: inline-block;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 3px 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+/* Entrance reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: reveal 0.6s var(--ease) forwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 40ms);
+}
+@keyframes reveal {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* View transitions: header stays put, content cross-fades */
+::view-transition-group(root) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(header) {
+  display: none;
+}
+::view-transition-new(header) {
+  animation: none;
+}
+::view-transition-group(content) {
+  animation: none;
+}
+::view-transition-old(content) {
+  animation: 160ms cubic-bezier(0.76, 0, 0.24, 1) both route-out;
+}
+::view-transition-new(content) {
+  animation: 320ms cubic-bezier(0.22, 0.61, 0.36, 1) 60ms both route-in;
+}
+@keyframes route-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(content),
+  ::view-transition-new(content) {
+    animation: none;
+  }
+}
+
+/* ── Long-form body (posts + project pages), matches the reference .article-body ── */
+.article-body {
+  min-width: 0;
+  max-width: 652.8px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+.article-body > :first-child {
+  margin-top: 0;
+}
+.article-body p,
+.article-body ul,
+.article-body ol {
+  margin: 16px 0 0;
+}
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--fg);
+  scroll-margin-top: 92px;
+}
+.article-body h2 {
+  margin: 44px 0 0;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.article-body h3,
+.article-body h4 {
+  margin: 32px 0 0;
+  font-size: 18.4px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.article-body strong {
+  font-weight: 700;
+  color: var(--fg);
+}
+.article-body a {
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.article-body ul,
+.article-body ol {
+  padding-left: 20px;
+}
+.article-body li {
+  margin-top: 6px;
+}
+.article-body li::marker {
+  color: var(--primary);
+}
+.article-body blockquote {
+  margin: 20px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--primary);
+  font-style: italic;
+}
+.article-body blockquote p {
+  margin: 0;
+}
+.article-body code:not(pre code) {
+  padding: 0.1em 0.35em;
+  font-size: 0.92em;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.article-body pre {
+  margin: 20px 0 0;
+  padding: 18px 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+.article-body img,
+.article-body video {
+  display: block;
+  margin: 20px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: clip;
+}
+.article-body hr {
+  margin: 40px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.article-body table {
+  margin: 20px 0 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.article-body th,
+.article-body td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.article-body th {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* Small outlined label chips (post + project topics) */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  padding: 3px 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}

@@ -1,0 +1,207 @@
+---
+import { site } from '../../data/site';
+---
+
+<section class="gh" data-gh>
+  <div class="row">
+    <span class="label strong">GitHub activity</span>
+    <a class="arrow-link" href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noopener" data-gh-link
+      >View profile →</a
+    >
+  </div>
+  <p class="total"><span data-gh-total>—</span> <span class="faint" data-gh-year>contributions</span></p>
+  <div class="cal-wrap">
+    <div class="months" data-gh-months></div>
+    <div class="cal">
+      <div class="days faint"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+      <div class="grid" data-gh-grid></div>
+    </div>
+    <div class="legend faint">
+      Less <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More
+    </div>
+  </div>
+  <div class="tip" data-gh-tip hidden></div>
+</section>
+
+<script>
+  type Day = { date: string; count: number; level: number };
+  async function initGh() {
+    const root = document.querySelector<HTMLElement>('[data-gh]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    let data: { year: number; contributions: number; days: Day[]; profileUrl: string };
+    try {
+      const res = await fetch('/api/github/activity');
+      if (!res.ok) throw new Error(String(res.status));
+      data = await res.json();
+    } catch {
+      // No data: keep the "—" placeholder and drop the empty calendar.
+      root.querySelector<HTMLElement>('.cal-wrap')!.hidden = true;
+      root.dataset.ready = '';
+      return;
+    }
+    root.querySelector('[data-gh-total]')!.textContent = data.contributions.toLocaleString('en-US');
+    root.querySelector('[data-gh-year]')!.textContent = `contributions in ${data.year}`;
+    root.querySelector<HTMLAnchorElement>('[data-gh-link]')!.href = data.profileUrl;
+
+    const grid = root.querySelector<HTMLElement>('[data-gh-grid]')!;
+    const months = root.querySelector<HTMLElement>('[data-gh-months]')!;
+    const first = new Date(data.days[0].date + 'T00:00:00Z');
+    const offset = first.getUTCDay(); // pad first week so rows are Sun..Sat
+    const cells: string[] = Array.from({ length: offset }, () => '<i class="pad"></i>');
+    const monthCols = new Map<number, number>();
+    data.days.forEach((d, i) => {
+      const col = Math.floor((i + offset) / 7);
+      const m = new Date(d.date + 'T00:00:00Z').getUTCMonth();
+      if (!monthCols.has(m)) monthCols.set(m, col);
+      cells.push(`<i data-l="${d.level}" data-date="${d.date}" data-count="${d.count}" style="--d:${col * 12}ms"></i>`);
+    });
+    grid.innerHTML = cells.join('');
+    const cols = Math.ceil(cells.length / 7);
+    root.style.setProperty('--cols', String(cols));
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    months.innerHTML = [...monthCols]
+      .map(([m, c]) => `<span style="grid-column:${c + 1}">${names[m]}</span>`)
+      .join('');
+    requestAnimationFrame(() => root.classList.add('in'));
+
+    const tip = root.querySelector<HTMLElement>('[data-gh-tip]')!;
+    grid.addEventListener('mouseover', (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>('[data-date]');
+      if (!c) return (tip.hidden = true);
+      const n = Number(c.dataset.count);
+      const date = new Date(c.dataset.date + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+      tip.textContent = `${n || 'No'} contribution${n === 1 ? '' : 's'} · ${date}`;
+      const r = c.getBoundingClientRect();
+      const pr = root.getBoundingClientRect();
+      tip.style.left = `${r.left - pr.left + r.width / 2}px`;
+      tip.style.top = `${r.top - pr.top - 8}px`;
+      tip.hidden = false;
+    });
+    grid.addEventListener('mouseleave', () => (tip.hidden = true));
+  }
+  document.addEventListener('astro:page-load', initGh);
+</script>
+
+<style>
+  .gh {
+    position: relative;
+    container-type: inline-size;
+    --cols: 53;
+    --gap: 3.2px;
+  }
+  .cal-wrap {
+    --cell: clamp(6px, calc((100cqw - 37px - (var(--cols) - 1) * var(--gap)) / var(--cols)), 14px);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .row .arrow-link {
+    color: var(--primary);
+  }
+  .total {
+    margin: 24px 0 22px;
+    line-height: 1;
+  }
+  .total [data-gh-total] {
+    color: var(--primary);
+    font-size: 38px;
+    font-weight: 650;
+    letter-spacing: -0.055em;
+    margin-right: 12px;
+  }
+  .total .faint {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .cal-wrap {
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .months {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    gap: var(--gap);
+    margin-left: 37px;
+    font-size: 9px;
+    color: var(--ink-faint);
+    height: 16px;
+  }
+  .months :global(span) {
+    white-space: nowrap;
+  }
+  .cal {
+    display: flex;
+    gap: 10px;
+  }
+  .days {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    gap: var(--gap);
+    width: 27px;
+    font-size: 9px;
+    line-height: var(--cell);
+  }
+  .grid {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    grid-auto-flow: column;
+    grid-auto-columns: var(--cell);
+    gap: var(--gap);
+  }
+  .grid :global(i),
+  .legend i {
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--fg) 8%, transparent);
+  }
+  .grid :global(i) {
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.4s, transform 0.4s var(--ease);
+    transition-delay: var(--d);
+  }
+  .gh.in .grid :global(i) {
+    opacity: 1;
+    transform: none;
+  }
+  .grid :global(i.pad) {
+    visibility: hidden;
+  }
+  .gh :global([data-l='1']) { background: color-mix(in oklab, var(--fg) 25%, transparent); }
+  .gh :global([data-l='2']) { background: color-mix(in oklab, var(--fg) 45%, transparent); }
+  .gh :global([data-l='3']) { background: color-mix(in oklab, var(--fg) 70%, transparent); }
+  .gh :global([data-l='4']) { background: var(--fg); }
+  .grid :global(i[data-date]:hover) {
+    outline: 1px solid var(--fg);
+    outline-offset: 1px;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    margin-top: 12px;
+    font-size: 9.5px;
+  }
+  .legend i {
+    display: inline-block;
+  }
+  .tip {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 10px;
+    padding: 4px 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 5;
+  }
+</style>

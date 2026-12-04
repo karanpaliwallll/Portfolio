@@ -1,0 +1,183 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
+import { getProjects } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({ params: { slug: project.id }, props: { project, no: i + 1 } }));
+}) satisfies GetStaticPaths;
+
+const { project: p, no } = Astro.props as { project: CollectionEntry<'projects'>; no: number };
+const { Content } = await render(p);
+const hasBody = Boolean(p.body?.trim());
+---
+
+<Base title={p.data.title} description={p.data.summary}>
+  <div class="proj-page">
+    <header>
+      <a href="/projects" class="back reveal">← Projects</a>
+      <div class="head-row reveal" style="--i:1">
+        <h1>{p.data.title}</h1>
+        <p class="summary">{p.data.summary}</p>
+      </div>
+      <div class="meta reveal" style="--i:2">
+        <span class="status">{p.data.status}</span>
+        <span class="sep">·</span>
+        <span>{p.data.year}</span>
+        {p.data.language && <span>{p.data.language}</span>}
+        {p.data.tags.map((t) => <span class="stack">{t}</span>)}
+      </div>
+    </header>
+
+    <a class="shot reveal" style="--i:3" href={p.data.url ?? p.data.repo ?? '#'} target="_blank" rel="noreferrer">
+      <ProjectMedia project={p} no={no} />
+    </a>
+
+    {p.data.description && <section class="desc reveal" style="--i:4"><p>{p.data.description}</p></section>}
+
+    {
+      hasBody && (
+        <section class="body">
+          <article class="article-body">
+            <Content />
+          </article>
+        </section>
+      )
+    }
+
+    <section class="foot">
+      {
+        p.data.topics.length > 0 && (
+          <div class="chip-row">
+            {p.data.topics.map((t) => (
+              <span class="chip">{t}</span>
+            ))}
+          </div>
+        )
+      }
+      <div class="links">
+        {p.data.repo && <a href={p.data.repo} target="_blank" rel="noreferrer">Source ↗</a>}
+        {p.data.url && <a href={p.data.url} target="_blank" rel="noreferrer">Live site ↗</a>}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .proj-page {
+    width: min(836px, calc(100% - 2 * var(--gutter)));
+    margin: 0 auto;
+    padding-bottom: 120px;
+  }
+  header {
+    padding: 24px 0 56px;
+  }
+  .back {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    transition: color 0.15s;
+  }
+  .back:hover {
+    color: var(--primary);
+  }
+  .head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    margin-top: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+  }
+  .summary {
+    margin: 0;
+    max-width: 17rem;
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: 32px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .status {
+    color: var(--primary);
+  }
+  .sep {
+    color: var(--line);
+  }
+  .stack {
+    padding: 3px 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--primary);
+  }
+  .shot {
+    display: block;
+    margin-top: 32px;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .desc {
+    padding: 40px 0;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+  .desc p {
+    margin: 0;
+  }
+  .body {
+    padding: 40px 0;
+  }
+  .foot {
+    padding: 32px 0;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 24px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+  .chip-row:empty + .links,
+  .foot > .links:first-child {
+    margin-top: 0;
+  }
+  .links a {
+    color: var(--primary);
+    transition: color 0.15s;
+  }
+  .links a:hover {
+    color: var(--fg);
+  }
+  @media (max-width: 640px) {
+    .head-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+    }
+  }
+</style>

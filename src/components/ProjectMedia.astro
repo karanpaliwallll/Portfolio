@@ -1,0 +1,71 @@
+---
+/**
+ * Project preview, 4:3. A muted looping video when `video` is set (it plays
+ * only while on screen), else the image, else a plain "No image" panel.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  no?: number;
+}
+const { project: p } = Astro.props;
+const { title, image, video } = p.data;
+---
+
+<div class="media">
+  {
+    video ? (
+      <video data-project-preview src={video} poster={image} aria-label={`${title} preview`} muted loop playsinline preload="none" />
+    ) : image ? (
+      <img src={image} alt={`${title} preview`} loading="lazy" />
+    ) : (
+      <div class="empty">
+        <span>No image</span>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  function initPreviews() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting && !reduce.matches) v.play().catch(() => {});
+        else v.pause();
+      }
+    });
+    document.querySelectorAll('video[data-project-preview]').forEach((v) => io.observe(v));
+    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+  }
+  document.addEventListener('astro:page-load', initPreviews);
+</script>
+
+<style>
+  .media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  video,
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .empty {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .empty span {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+</style>

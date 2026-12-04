@@ -1,0 +1,43 @@
+---
+import { site } from '../data/site';
+const year = site.year;
+---
+
+<footer class="site-footer">
+  <span class="label">© {year} {site.name}</span>
+  <nav aria-label="Social">
+    {site.socials.map((s) => <a href={s.href} target="_blank" rel="noopener">{s.label}</a>)}
+  </nav>
+</footer>
+
+<style>
+  .site-footer {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px var(--gutter);
+  }
+  .site-footer > .label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+  }
+  nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  nav a {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: opacity 0.2s;
+  }
+  nav a:hover {
+    opacity: 0.55;
+  }
+</style>

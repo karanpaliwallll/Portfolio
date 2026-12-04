@@ -1,0 +1,200 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ComingSoon from '../components/ComingSoon.astro';
+import ProjectMedia from '../components/ProjectMedia.astro';
+import { projectsComingSoon } from '../data/projects';
+import { site, pageNo } from '../data/site';
+import { getProjects, repoLabel } from '../lib/content';
+
+const projects = await getProjects();
+const pad = (n: number) => String(n).padStart(2, '0');
+const github = site.socials.find((s) => s.short === 'github');
+---
+
+<Base title="Projects">
+  <div class="page">
+    <PageHead variant="projects" sticky no={pageNo('/projects')} title="Projects" intro="Tools, experiments and ideas turned into something real (or almost)." />
+    {
+      projects.length === 0 && (
+        <ComingSoon copy={projectsComingSoon} link={github && { label: 'See what I am building on GitHub', href: github.href }} />
+      )
+    }
+    {
+      projects.map((p, i) => {
+        const href = `/projects/${p.id}`;
+        const out = p.data.repo ?? p.data.url;
+        return (
+          <article id={p.id} class="proj">
+            <a class="shot reveal" href={href} style="--i:2" aria-label={`${p.data.title} preview`}>
+              <ProjectMedia project={p} no={i + 1} />
+            </a>
+            <div class="info reveal" style="--i:3">
+              <p class="no">No.{pad(i + 1)}</p>
+              <p class="meta">
+                <span>{p.data.year}</span>
+                {p.data.language && (
+                  <>
+                    <span class="sep">·</span>
+                    <span>{p.data.language}</span>
+                  </>
+                )}
+                <span class="sep">·</span>
+                <span>{p.data.status}</span>
+              </p>
+              <a class="title-link" href={href}>
+                <h2>{p.data.title}</h2>
+                <span class="ne">↗</span>
+              </a>
+              <p class="summary">{p.data.summary}</p>
+              {p.data.description && <p class="desc">{p.data.description}</p>}
+              {p.data.highlight && (
+                <div class="highlight">
+                  <p>{p.data.highlight}</p>
+                </div>
+              )}
+              {p.data.tags.length > 0 && (
+                <div class="tags">
+                  {p.data.tags.map((t) => (
+                    <span>{t}</span>
+                  ))}
+                </div>
+              )}
+              {out && (
+                <a class="out" href={out} target="_blank" rel="noreferrer">
+                  {repoLabel(p.data.repo, p.data.title)} ↗
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</Base>
+
+<style>
+  .proj {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: center;
+    padding: 56px 0;
+    scroll-margin-top: 90px;
+  }
+  .shot {
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .no {
+    margin: 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-faint);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 12px 0 0;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .sep {
+    color: var(--ink-faint);
+  }
+  .title-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    transition: opacity 0.15s;
+  }
+  .ne {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: transform 0.3s;
+  }
+  .title-link:hover h2 {
+    opacity: 0.65;
+  }
+  .title-link:hover .ne {
+    transform: translate(4px, -2px);
+  }
+  .summary {
+    margin: 24px 0 0;
+    max-width: 42ch;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .desc {
+    margin: 20px 0 0;
+    max-width: 52ch;
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+  .highlight {
+    margin-top: 24px;
+    padding-left: 14px;
+    border-left: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
+  }
+  .highlight p {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.7;
+    color: var(--primary);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 24px;
+  }
+  .tags span {
+    padding: 4px 8px;
+    font-size: 9px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--panel);
+  }
+  .out {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    transition: color 0.15s;
+  }
+  .out:hover {
+    color: var(--primary);
+  }
+  @media (max-width: 1023px) {
+    .proj {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding: 48px 0;
+    }
+  }
+</style>

@@ -1,0 +1,246 @@
+---
+import Base from '../layouts/Base.astro';
+import { pageNo } from '../data/site';
+import PageHead from '../components/PageHead.astro';
+import { jobsNewestFirst as jobs } from '../data/work';
+const isCurrent = (end: string) => end.trim().toLowerCase() === 'present';
+---
+
+<Base title="Work">
+  <div class="page">
+    <PageHead variant="work" no={pageNo('/work')} title="Work" intro="Experience that shaped how I think, build, and work." />
+    <ol class="timeline">
+      {
+        jobs.map((j, i) => (
+          <li class:list={['job', 'reveal', { current: isCurrent(j.end) }]} style={`--i:${i + 2}`}>
+            <span class="when">
+              {j.start} — {j.end}
+            </span>
+            <span class="node" />
+            <div class="what">
+              {isCurrent(j.end) && (
+                <span class="live">Present</span>
+              )}
+              <span class="role">{j.role}</span>
+              <span class="where">
+                {j.company}
+                {j.location && (
+                  <>
+                    {' '}<span class="sep">·</span> {j.location}
+                  </>
+                )}
+              </span>
+              {j.summary && <span class="summary">{j.summary}</span>}
+              {j.points.length > 0 && (
+                <ul class="points">
+                  {j.points.map((pt) => (
+                    <li>
+                      <span class="dash">—</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {j.tags.length > 0 && (
+                <div class="tags">
+                  {j.tags.map((t) => (
+                    <span class="tag">{t}</span>
+                  ))}
+                </div>
+              )}
+              {j.links.length > 0 && (
+                <div class="links">
+                  {j.links.map((l) => (
+                    <a href={l.href} target="_blank" rel="noopener">
+                      {l.label} <span class="ne">↗</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 52px 0 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 166px;
+    top: 60px;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  .job {
+    display: grid;
+    grid-template-columns: 140px 52px minmax(0, 1fr);
+    padding-bottom: 56px;
+  }
+  .when {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    padding-top: 5px;
+  }
+  .node {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--fg);
+    margin: 10px 0 0 22px;
+    box-shadow: 0 0 0 5px var(--bg);
+    position: relative;
+    transition: transform 0.4s var(--spring);
+  }
+  .job:hover .node {
+    transform: scale(1.4);
+  }
+  .what {
+    display: flex;
+    flex-direction: column;
+  }
+  .role {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.65;
+  }
+  .where {
+    margin-top: 5px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .sep {
+    color: var(--line);
+    margin: 0 4px;
+  }
+  .summary {
+    margin-top: 12px;
+    max-width: 331px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .points {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .points li {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+  }
+  .dash {
+    color: var(--primary);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .tag {
+    background: none;
+    border: 0;
+    padding: 3px 4px 3px 0;
+    margin-right: 8px;
+    color: var(--primary);
+  }
+  /* Current role: live label + pulsing timeline dot (same as the OSS page) */
+  .live {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .job.current .node {
+    position: relative;
+  }
+  .job.current .node::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .job.current .node {
+    background: var(--primary);
+  }
+  @keyframes ping {
+    75%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .job.current .node::after {
+      animation: none;
+    }
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 18px;
+  }
+  .links a {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    transition: color 0.2s;
+  }
+  .links a:hover {
+    color: var(--fg);
+  }
+  .ne {
+    display: inline-block;
+    transition: transform 0.3s var(--spring);
+  }
+  .links a:hover .ne {
+    transform: translate(2px, -2px);
+  }
+  @media (max-width: 640px) {
+    .timeline::before {
+      left: 4px;
+    }
+    .job {
+      grid-template-columns: 26px 1fr;
+    }
+    .when {
+      grid-column: 2;
+      margin-bottom: 6px;
+    }
+    .node {
+      grid-row: 1;
+      grid-column: 1;
+      margin-left: 0;
+    }
+    .what {
+      grid-column: 2;
+    }
+  }
+</style>

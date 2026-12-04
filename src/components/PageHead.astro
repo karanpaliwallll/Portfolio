@@ -1,0 +1,26 @@
+---
+/**
+ * Big page title block. Each variant reproduces the reference page header it
+ * comes from (sizes + spacing measured at 1024px):
+ *  - default  → OSS / Writing
+ *  - projects → Projects (slightly smaller, tighter)
+ *  - work     → Work (largest title)
+ * `sticky` pins the header under the nav while the list scrolls beneath it.
+ */
+interface Props {
+  no?: string;
+  title: string;
+  intro?: string;
+  variant?: 'default' | 'projects' | 'work';
+  sticky?: boolean;
+}
+const { no, title, intro, variant = 'default', sticky = false } = Astro.props;
+---
+
+<header class:list={['page-head', `v-${variant}`, { sticky }]}>
+  {no && <span class="no reveal" style="--i:0">/{no}</span>}
+  <div class="row reveal" style="--i:0">
+    <h1>{title}</h1>
+    {intro && <p>{intro}</p>}
+  </div>
+</header>

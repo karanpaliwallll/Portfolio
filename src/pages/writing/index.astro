@@ -1,0 +1,213 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ComingSoon from '../../components/ComingSoon.astro';
+import { getPosts, postHref, formatDate } from '../../lib/content';
+import { writingComingSoon as soon } from '../../data/writing';
+import { site, pageNo } from '../../data/site';
+
+const posts = await getPosts();
+const blogs = posts.filter((p) => p.kind === 'blog');
+const notes = posts.filter((p) => p.kind === 'note');
+const tabs = [
+  { key: 'blogs', label: 'Blogs', items: blogs, end: "More long-form notes on the systems I'm building will appear here." },
+  { key: 'notes', label: 'Notes', items: notes, end: 'Working notes: smaller ideas, experiments and things learned along the way.' },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+const x = site.socials.find((s) => s.short === 'x');
+---
+
+<Base title="Writing">
+  <div class="page" data-tabs>
+    <PageHead no={pageNo('/writing')} title="Writing" intro="Loose notes and drafts from things I'm building, breaking and learning." />
+    {
+      posts.length === 0 && (
+        <ComingSoon copy={soon} link={x && { label: 'Follow along on X', href: x.href }} />
+      )
+    }
+    {posts.length > 0 && (
+    <>
+    <div class="tabs reveal" role="tablist" style="--i:2">
+      {
+        tabs.map((t, i) => (
+          <button role="tab" class="tab label" data-tab={t.key} aria-selected={i === 0 ? 'true' : 'false'}>
+            {t.label} <span class="n">// {pad(t.items.length)}</span>
+          </button>
+        ))
+      }
+      <span class="tab-ind" data-tab-ind aria-hidden="true"></span>
+    </div>
+    {
+      tabs.map((t, i) => (
+        <ul class="rows" data-panel={t.key} role="tabpanel" hidden={i !== 0}>
+          {t.items.map((p, k) => (
+            <li class="reveal" style={`--i:${k + 1}`}>
+              <a href={postHref(p)}>
+                <span class="date label">{formatDate(p.data.date)}</span>
+                <span class="title serif">{p.data.title}</span>
+                <span class="kind">{p.kind}</span>
+              </a>
+            </li>
+          ))}
+          <li class="end-note">{t.end}</li>
+        </ul>
+      ))
+    }
+    </>
+    )}
+  </div>
+</Base>
+
+<script>
+  function initTabs() {
+    const root = document.querySelector<HTMLElement>('[data-tabs]');
+    if (!root) return;
+    const ind = root.querySelector<HTMLElement>('[data-tab-ind]');
+    if (!ind) return; // "coming soon" state: no tabs
+    const moveInd = (b: HTMLElement) => {
+      ind.style.width = `${b.offsetWidth}px`;
+      ind.style.transform = `translateX(${b.offsetLeft}px)`;
+    };
+    const show = (key: string, animate = true) => {
+      root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => {
+        const on = b.dataset.tab === key;
+        b.setAttribute('aria-selected', String(on));
+        if (on) moveInd(b);
+      });
+      root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => {
+        const on = p.dataset.panel === key;
+        p.hidden = !on;
+        if (on && animate) {
+          // replay the row cascade for the newly shown panel
+          p.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
+            el.style.animation = 'none';
+            void el.offsetWidth;
+            el.style.animation = '';
+          });
+        }
+      });
+    };
+    root.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-selected') === 'true') return;
+        show(b.dataset.tab!);
+        history.replaceState(history.state, '', `#${b.dataset.tab}`);
+      }),
+    );
+    ind.style.transition = 'none';
+    show(location.hash === '#notes' ? 'notes' : 'blogs', false);
+    requestAnimationFrame(() => (ind.style.transition = ''));
+    document.fonts?.ready.then(() => {
+      const cur = root.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (cur) moveInd(cur);
+    });
+  }
+  document.addEventListener('astro:page-load', initTabs);
+</script>
+
+<style>
+  .tabs {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+    display: flex;
+    gap: 24px;
+    margin: -8px 0 8px;
+    background: var(--bg);
+  }
+  .tab {
+    padding: 8.8px 1.6px 13.2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    transition: color 0.15s;
+  }
+  .tab .n {
+    color: var(--ink-soft);
+  }
+  .tab[aria-selected='true'],
+  .tab:hover {
+    color: var(--primary);
+  }
+  .tab-ind {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background: var(--primary);
+    transition:
+      transform 0.5s var(--spring),
+      width 0.5s var(--spring);
+  }
+  .rows {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .rows a {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) 24px;
+    align-items: baseline;
+    gap: 16px;
+    padding: 20px 0;
+  }
+  .date {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+  }
+  .title {
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--fg);
+    transition: color 0.15s;
+  }
+  .kind {
+    place-self: center end;
+    padding: 2px 6px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+  .rows a:hover .title,
+  .rows a:hover .kind {
+    color: var(--primary);
+  }
+  .rows a:hover .kind {
+    border-color: var(--primary);
+  }
+  .end-note {
+    margin-top: 56px;
+    padding: 20px 0 8px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 17px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 640px) {
+    .rows a {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .title {
+      font-size: 20px;
+    }
+    .kind {
+      display: none;
+    }
+  }
+</style>

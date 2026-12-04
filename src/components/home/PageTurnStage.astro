@@ -1,0 +1,496 @@
+---
+/**
+ * The home page "page-turn" stage. While the page is at the top, the mouse
+ * wheel (or arrow keys) steps through every item of WRITE → BUILD → READ
+ * instead of scrolling; reaching the end of a section needs a fresh scroll
+ * gesture to "turn the page". Everything is server-rendered; the script in
+ * src/scripts/page-turn.ts drives the active state.
+ */
+import { site } from '../../data/site';
+
+export type StageItem = { title: string; meta: string; href: string; preview?: { title: string; image?: string } };
+export type StageSection = { key: string; title: string; href: string; viewAll: string; items: StageItem[] };
+
+interface Props {
+  sections: StageSection[];
+}
+const { sections } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="stage" data-stage>
+  <svg class="wires" data-wires aria-hidden="true"></svg>
+
+  <!-- Rail: counter, sound toggle, letters, the big I -->
+  <div class="rail reveal" style="--i:1">
+    <p class="counter"><b data-sec-no>01</b> / {pad(sections.length)}</p>
+    <p class="scroll-label">Scroll</p>
+    <span class="short-line"></span>
+    <button class="sound" data-sound aria-pressed="false">Sound off</button>
+    <div class="glyph-row">
+      <div class="letters">{site.railLetters.split('').map((l) => <span>{l}</span>)}</div>
+      <span class="vline"></span>
+      <span class="big-i" aria-hidden="true">I</span>
+      <span class="dot" data-dot></span>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div class="sections">
+    {
+      sections.map((sec, si) => (
+        <div class="sec reveal" data-sec={si} style={`--i:${si + 2}`}>
+          <div class="sec-head" data-sec-head>
+            <span class="bullet" data-bullet />
+            <h2 class="sec-title">{sec.title}</h2>
+            <span class="sec-count">{sec.items.length}</span>
+            <a href={sec.href} class="view-all">
+              {sec.viewAll} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <div class="sec-body">
+            <div class="sec-clip">
+              <div class="sec-inner">
+                <div class="list" data-list style={`--rows:${sec.items.length}`}>
+                  {sec.items.map((it, ii) => (
+                    <a class="row" href={it.href} data-item={ii}>
+                      <span class="num">{pad(ii + 1)}</span>
+                      <span class="it-title">{it.title}</span>
+                      <span class="it-meta">{it.meta}</span>
+                    </a>
+                  ))}
+                </div>
+                {sec.items.some((it) => it.preview) && (
+                  <div class="previews" aria-hidden="true">
+                    {sec.items.map((it, ii) =>
+                      it.preview ? (
+                        <div class="preview" data-preview={ii}>
+                          {it.preview.image ? (
+                            <img src={it.preview.image} alt="" loading="lazy" />
+                          ) : (
+                            <div class="gen">
+                              <span class="gen-no">No.{pad(ii + 1)}</span>
+                              <span class="gen-title">{it.preview.title}</span>
+                            </div>
+                          )}
+                        </div>
+                      ) : null,
+                    )}
+                  </div>
+                )}
+                <div class="pager">
+                  <p>
+                    <b data-item-no>01</b> <span>/ {pad(sec.items.length)}</span>
+                  </p>
+                  <span class="bar">
+                    <span data-bar />
+                  </span>
+                  <p class="hint">
+                    {si < sections.length - 1 ? 'Keep going to turn the page →' : 'Keep going to continue ↓'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { initStage } from '../../scripts/page-turn';
+  document.addEventListener('astro:page-load', initStage);
+</script>
+
+<style>
+  .stage {
+    --dur: 1000ms;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(220px, 309px) minmax(0, 1fr);
+    column-gap: 40px;
+    padding: 40px;
+  }
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wires :global(path) {
+    fill: none;
+    stroke: var(--primary);
+    transition:
+      stroke-opacity var(--dur) var(--ease),
+      stroke-width var(--dur) var(--ease);
+  }
+  .wires :global(circle) {
+    fill: var(--primary);
+  }
+
+  /* Rail */
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .counter {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .counter b {
+    color: var(--primary);
+  }
+  .scroll-label {
+    margin: 8px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .short-line {
+    display: block;
+    width: 1px;
+    height: 64px;
+    margin-top: 12px;
+    background: color-mix(in oklab, var(--primary) 40%, transparent);
+  }
+  .sound {
+    margin-top: 16px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    transition: color 0.2s;
+  }
+  .sound:hover,
+  .sound[aria-pressed='true'] {
+    color: var(--fg);
+  }
+  .glyph-row {
+    position: relative;
+    margin-top: 16px;
+    height: 312px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .letters {
+    width: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .vline {
+    align-self: stretch;
+    width: 1px;
+    background: color-mix(in oklab, var(--primary) 40%, transparent);
+  }
+  .big-i {
+    width: 140px;
+    height: 312px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 304px;
+    font-weight: 200;
+    line-height: 1;
+    color: var(--primary);
+    transform: scaleX(0.55);
+    user-select: none;
+  }
+  .dot {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+  }
+
+  /* Sections */
+  .sections {
+    min-width: 0;
+    perspective: 1200px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    cursor: pointer;
+    --c: color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+  .sec.on .sec-head {
+    --c: var(--primary);
+  }
+  .bullet {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--c);
+    transition: background var(--dur) var(--ease);
+  }
+  .sec-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 32px;
+    color: var(--c);
+    transition: color var(--dur) var(--ease);
+  }
+  .sec-count {
+    font-size: 11px;
+    color: var(--c);
+    transition: color var(--dur) var(--ease);
+  }
+  .sec.on .sec-count {
+    color: var(--ink-soft);
+  }
+  .view-all {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c);
+    transition: color var(--dur) var(--ease), opacity 0.2s;
+  }
+  .view-all:hover {
+    opacity: 0.6;
+  }
+
+  .sec-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--dur) var(--ease),
+      opacity var(--dur) var(--ease);
+  }
+  .sec.on .sec-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .sec-clip {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .sec-inner {
+    padding-bottom: 16px;
+    transform: translateY(-16px);
+    opacity: 0;
+    transition:
+      transform var(--dur) var(--ease),
+      opacity var(--dur) var(--ease);
+  }
+  .sec.on .sec-inner {
+    transform: none;
+    opacity: 1;
+  }
+
+  .list {
+    position: relative;
+    height: min(312px, calc(var(--rows) * 43px + 8px));
+    overflow: hidden;
+    padding: 0 8px 0 0;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    /* 4% right room: the active row grows 4% and must not be clipped by .list */
+    padding: 12px 4% 12px 0;
+    opacity: 0.7;
+    transform-origin: left center;
+    transition:
+      transform 280ms var(--spring),
+      opacity 280ms var(--spring),
+      filter 280ms;
+  }
+  .row:hover {
+    opacity: 1;
+  }
+  .row.on {
+    opacity: 1;
+    transform: translateX(4px) scale(1.04);
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.16));
+  }
+  .num {
+    width: 24px;
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+  .it-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.375;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .it-meta {
+    margin-left: auto;
+    max-width: 40%;
+    flex-shrink: 1;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pager {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .pager p {
+    margin: 0;
+    color: var(--primary);
+  }
+  .pager p span,
+  .pager .hint {
+    color: var(--ink-soft);
+  }
+  .bar {
+    position: relative;
+    width: 96px;
+    height: 2px;
+    overflow: hidden;
+    background: var(--line);
+  }
+  .bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    background: var(--primary);
+    transition: width 600ms var(--ease);
+  }
+
+  /* BUILD preview */
+  .previews {
+    position: relative;
+    margin-top: 16px;
+    aspect-ratio: 16 / 9;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .preview {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.02);
+    transition:
+      opacity 500ms var(--ease),
+      transform 700ms var(--ease);
+  }
+  .preview.on {
+    opacity: 1;
+    transform: none;
+  }
+  .preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 28px;
+    background:
+      linear-gradient(color-mix(in oklab, var(--fg) 7%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, color-mix(in oklab, var(--fg) 7%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--panel);
+  }
+  .gen-no {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-faint);
+  }
+  .gen-title {
+    font-family: var(--serif);
+    font-size: clamp(40px, 4.5vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* ── Below 1024px: no page-turning, everything expanded ── */
+  @media (max-width: 1023px) {
+    .stage {
+      grid-template-columns: 1fr;
+      padding: 24px 20px;
+    }
+    .rail,
+    .wires,
+    .pager,
+    .previews {
+      display: none;
+    }
+    .sec-head {
+      --c: var(--primary);
+    }
+    .sec-body,
+    .sec.on .sec-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .sec-inner {
+      transform: none;
+      opacity: 1;
+    }
+    .list {
+      height: auto;
+    }
+    .row,
+    .row.on {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .row {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+    .it-title {
+      flex-basis: calc(100% - 44px);
+    }
+    .it-meta {
+      margin-left: 44px;
+      max-width: none;
+    }
+    .view-all {
+      display: none;
+    }
+  }
+</style>

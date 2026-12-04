@@ -1,0 +1,154 @@
+---
+/**
+ * Courage the Cowardly Dog, hover-driven.
+ * Idle: calm loop. Pointer over: the monster rises and Courage screams
+ * (the scream loops while hovered). Pointer leaves: everything settles back.
+ * Frames come from one transparent sprite strip (32 frames side by side).
+ */
+interface Props {
+  src: string;
+  /** size of one frame in the strip */
+  width?: number;
+  height?: number;
+}
+const { src, width = 158, height = 128 } = Astro.props;
+---
+
+<div
+  class="courage"
+  data-courage
+  style={`--src:url(${src}); --w:${width}px; --h:${height}px`}
+  role="img"
+  aria-label="Courage the Cowardly Dog, pixel art by Pixel Jeff. Hover to scare him."
+  title="Pixel art by Pixel Jeff"
+>
+</div>
+
+<script>
+  // Frame timings from the original GIF (ms).
+  const DUR = (i: number) => (i >= 26 ? 100 : 60);
+  const FRAMES = 32;
+  const IDLE = [0, 1]; // calm breathing
+  const RISE_END = 20; // 2..20 = monster appears, Courage screams
+  const SCREAM_LOOP = [13, 20]; // looped while hovered
+  const SETTLE_FROM = 21; // 21..31 = monster sinks, Courage calms down
+
+  let stop: (() => void) | null = null;
+
+  function initCourage() {
+    stop?.();
+    stop = null;
+    const el = document.querySelector<HTMLElement>('[data-courage]');
+    if (!el) return;
+
+    type Mode = 'idle' | 'rise' | 'scream' | 'settle' | 'retreat';
+    let mode: Mode = 'idle';
+    let frame = 0;
+    let idleIdx = 0;
+    let timer = 0;
+    const show = (f: number) => {
+      frame = f;
+      el.style.setProperty('--f', String(f));
+    };
+
+    function tick() {
+      let next = frame;
+      let wait = DUR(frame);
+      switch (mode) {
+        case 'idle':
+          idleIdx = (idleIdx + 1) % IDLE.length;
+          next = IDLE[idleIdx];
+          wait = 520;
+          break;
+        case 'rise':
+          next = frame + 1;
+          if (next >= RISE_END) mode = 'scream';
+          break;
+        case 'scream':
+          next = frame >= SCREAM_LOOP[1] ? SCREAM_LOOP[0] : frame + 1;
+          break;
+        case 'settle':
+          next = frame + 1;
+          if (next >= FRAMES - 1) {
+            next = FRAMES - 1;
+            mode = 'idle';
+            idleIdx = 0;
+            show(next);
+            timer = window.setTimeout(() => {
+              show(IDLE[0]);
+              timer = window.setTimeout(tick, 520);
+            }, 300);
+            return;
+          }
+          break;
+        case 'retreat': // left before the scream: rewind the build-up
+          next = frame - 1;
+          if (next <= 0) {
+            next = 0;
+            mode = 'idle';
+            idleIdx = 0;
+          }
+          break;
+      }
+      show(next);
+      timer = window.setTimeout(tick, wait);
+    }
+
+    function restart() {
+      clearTimeout(timer);
+      timer = window.setTimeout(tick, DUR(frame));
+    }
+
+    function enter() {
+      if (mode === 'rise' || mode === 'scream') return;
+      if (mode === 'retreat') {
+        mode = 'rise';
+      } else {
+        mode = 'rise';
+        show(2);
+      }
+      restart();
+    }
+    function leave() {
+      if (mode === 'rise' && frame < SCREAM_LOOP[0]) mode = 'retreat';
+      else if (mode === 'rise' || mode === 'scream') {
+        mode = 'settle';
+        if (frame < SETTLE_FROM) show(SETTLE_FROM);
+      } else return;
+      restart();
+    }
+    // Touch: a tap toggles the scare.
+    function tap(e: PointerEvent) {
+      if (e.pointerType === 'mouse') return;
+      mode === 'rise' || mode === 'scream' ? leave() : enter();
+    }
+
+    el.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && enter());
+    el.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && leave());
+    el.addEventListener('pointerup', tap);
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    show(0);
+    if (!reduce) timer = window.setTimeout(tick, 520);
+    stop = () => clearTimeout(timer);
+  }
+
+  document.addEventListener('astro:page-load', initCourage);
+  document.addEventListener('astro:before-swap', () => stop?.());
+</script>
+
+<style>
+  .courage {
+    --f: 0;
+    width: var(--w);
+    height: var(--h);
+    flex-shrink: 0;
+    background-image: var(--src);
+    background-repeat: no-repeat;
+    background-size: calc(var(--w) * 32) var(--h);
+    background-position: calc(var(--f) * var(--w) * -1) 0;
+    image-rendering: pixelated;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
