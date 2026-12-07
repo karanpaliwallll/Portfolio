@@ -6,8 +6,8 @@ highlight: The system is not a generator. It is a planner that thinks before it 
 year: "2026"
 status: shipped
 order: 1
-tags: [n8n, Airtable, Apify, SignalHire, AI agents]
-topics: [automation, lead generation, agents, sales]
+tags: [Context Engineering, n8n (AI Automation), Custom API, Scraping, AI Agents, Airtable]
+topics: [Workflow Designing, Lead Generation, GTM, SDR]
 image: /projects/lead-generation-in-a-box.webp
 video: /projects/lead-generation-in-a-box.mp4
 caseStudy: /docs/lead-generation-in-a-box.pdf
