@@ -49,7 +49,8 @@ function fromMock(year: number) {
 }
 
 export const GET: APIRoute = async () => {
-  if (cache && Date.now() - cache.at < 60 * 60 * 1000) {
+  // Short cache so a fresh push shows up within ~10 minutes.
+  if (cache && Date.now() - cache.at < 10 * 60 * 1000) {
     return new Response(cache.body, { headers: { 'Content-Type': 'application/json' } });
   }
   const year = new Date().getFullYear();
@@ -73,6 +74,6 @@ export const GET: APIRoute = async () => {
   });
   cache = { at: Date.now(), body };
   return new Response(body, {
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400' },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 's-maxage=600, stale-while-revalidate=600' },
   });
 };
