@@ -123,11 +123,16 @@ const hasBody = Boolean(p.body?.trim());
   .status {
     color: var(--primary);
   }
+  .meta > span:not(.stack) + .stack {
+    margin-left: 8px;
+  }
   .sep {
     color: var(--line);
   }
+  /* Spacing sits on the right (not left padding) so a wrapped chip lines up with the status. */
   .stack {
-    padding: 3px 8px;
+    padding: 3px 0;
+    margin-right: 16px;
     font-size: 10.5px;
     letter-spacing: 0.12em;
     color: var(--primary);

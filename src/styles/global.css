@@ -469,10 +469,10 @@ html.lenis body {
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 24px; /* same visual spacing as before, but chips start flush with the text column */
 }
 .chip {
-  padding: 3px 8px;
+  padding: 3px 0;
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;

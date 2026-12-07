@@ -126,7 +126,7 @@ export const jobs: Job[] = [
     ],
     links: [
       { label: 'Offer Letter', href: '/docs/growleads-offer-letter.pdf' },
-      { label: 'Experience Letter', href: '/docs/growleads-experience-letter.pdf' },
+      { label: 'Certificate', href: '/docs/growleads-experience-letter.pdf' },
       { label: 'Website', href: 'https://growleads.io/' },
     ],
   },
