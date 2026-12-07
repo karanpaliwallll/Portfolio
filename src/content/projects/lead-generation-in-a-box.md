@@ -9,6 +9,8 @@ order: 1
 tags: [n8n, Airtable, Apify, SignalHire, AI agents]
 topics: [automation, lead generation, agents, sales]
 image: /projects/lead-generation-in-a-box.webp
+video: /projects/lead-generation-in-a-box.mp4
+caseStudy: /docs/lead-generation-in-a-box.pdf
 ---
 
 ## The problem

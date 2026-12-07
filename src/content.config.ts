@@ -41,6 +41,8 @@ const projects = defineCollection({
     topics: z.array(z.string()).default([]),
     url: z.string().optional(),
     repo: z.string().optional(),
+    /** Path under /public (or a URL) to a case study, e.g. the full PDF deck. */
+    caseStudy: z.string().optional(),
     /** Path under /public, e.g. /projects/foo.png. Falls back to a generated preview. */
     image: z.string().optional(),
     /** Path under /public to a short muted .mp4 preview; plays while on screen (image = poster). */

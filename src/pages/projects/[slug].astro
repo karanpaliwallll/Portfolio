@@ -32,7 +32,7 @@ const hasBody = Boolean(p.body?.trim());
       </div>
     </header>
 
-    <a class="shot reveal" style="--i:3" href={p.data.url ?? p.data.repo ?? '#'} target="_blank" rel="noreferrer">
+    <a class="shot reveal" style="--i:3" href={p.data.url ?? p.data.repo ?? p.data.caseStudy ?? '#'} target="_blank" rel="noreferrer">
       <ProjectMedia project={p} no={no} />
     </a>
 
@@ -61,6 +61,7 @@ const hasBody = Boolean(p.body?.trim());
       <div class="links">
         {p.data.repo && <a href={p.data.repo} target="_blank" rel="noreferrer">Source ↗</a>}
         {p.data.url && <a href={p.data.url} target="_blank" rel="noreferrer">Live site ↗</a>}
+        {p.data.caseStudy && <a href={p.data.caseStudy} target="_blank" rel="noreferrer">Case study ↗</a>}
       </div>
     </section>
   </div>
