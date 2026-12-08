@@ -7,6 +7,11 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
 <header class="site-header" transition:name="header" transition:persist="header">
   <a href="/" class="brand" aria-label="Home">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 3 3" fill="currentColor">
+        <path d="M0 0H1V2L0 1ZM2 0H3V1L1 2ZM0 2H1V3H0ZM1 2H3V3H2Z" />
+      </svg>
+    </span>
     <span>{site.handle}</span>
   </a>
   <nav aria-label="Main" data-nav>
@@ -104,11 +109,26 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-weight: 700;
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+  }
+  /* Same footprint as the reference brand tile: 28px square, 9px radius. */
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .logo svg {
+    width: 14px;
+    height: 14px;
   }
   nav {
     position: relative;
