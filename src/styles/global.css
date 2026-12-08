@@ -1,5 +1,5 @@
-/* Same three static weights the reference loads. Any other weight in the CSS
-   (600, 650, 800, 200...) snaps to the nearest of these, exactly as there. */
+/* Three static weights. Any other weight in the CSS
+   (600, 650, 800, 200...) snaps to the nearest of these. */
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
 @import '@fontsource/jetbrains-mono/700.css';
@@ -352,7 +352,7 @@ html.lenis body {
   }
 }
 
-/* ── Long-form body (posts + project pages), matches the reference .article-body ── */
+/* ── Long-form body (posts + project pages) ── */
 .article-body {
   min-width: 0;
   max-width: 652.8px;

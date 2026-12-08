@@ -1,6 +1,6 @@
 # Portfolio
 
-Karan Paliwal's personal site, built with [Astro](https://astro.build). Minimal mono + serif design with five colour themes, a scroll-driven "page-turn" home stage, smooth scrolling and live widgets. The layout is inspired by [yaxh.tech](https://yaxh.tech).
+Karan Paliwal's personal site, built with [Astro](https://astro.build). Minimal mono + serif design with five colour themes, a scroll-driven "page-turn" home stage, smooth scrolling and live widgets.
 
 ## Run locally
 
